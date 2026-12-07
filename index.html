@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Генератор обложек для плейлистов и видео онлайн — CoverMaker</title>
+  <meta name="description" content="Бесплатный онлайн-конструктор обложек для музыкальных плейлистов (1:1), видео и превью (16:9), вертикальных роликов (9:16). Градиенты, фото, стикеры и скачивание в PNG.">
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --box-bg: #f8fafc;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --box-bg: #0f172a;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .theme-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preview-area {
+      background: var(--box-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 380px;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 460px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .dim-badge {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    input[type="text"], select, input[type="range"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--box-bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--primary);
+    }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .fmt-btn {
+      background: var(--box-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 6px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .fmt-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grad-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .grad-swatch {
+      height: 32px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .grad-swatch.active {
+      border-color: var(--text);
+      transform: scale(1.06);
+    }
+
+    .sticker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .st-btn {
+      background: var(--box-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .st-btn.active {
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.12);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .upload-btn {
+      background: var(--box-bg);
+      color: var(--text);
+      border: 1px dashed var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .upload-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .download-btn {
+      width: 100%;
+      margin-top: 6px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .download-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .seo-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .seo-block h2 {
+      font-size: 18px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .seo-block ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+
+    footer {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo">🎨 CoverMaker</div>
+    <button class="theme-btn" id="themeBtn">🌙 Тёмная</button>
+  </header>
+
+  <main class="card">
+    <h1>Генератор обложек для плейлистов и видео</h1>
+    <p class="subtitle">Создавайте яркие обложки для музыки, стримов и видеороликов за пару секунд</p>
+
+    <div class="workspace">
+      <div class="preview-area">
+        <canvas id="canvas"></canvas>
+        <div class="dim-badge" id="dimText">Размер: 1000 × 1000 px (Плейлист 1:1)</div>
+      </div>
+
+      <div class="controls">
+        <div>
+          <label style="margin-bottom:6px;">Формат обложки</label>
+          <div class="format-grid">
+            <button class="fmt-btn active" data-w="1000" data-h="1000" data-name="Плейлист 1:1">1:1 Музыка</button>
+            <button class="fmt-btn" data-w="1280" data-h="720" data-name="Превью видео 16:9">16:9 Видео</button>
+            <button class="fmt-btn" data-w="720" data-h="1280" data-name="Вертикальное 9:16">9:16 Клип</button>
+          </div>
+        </div>
+
+        <div>
+          <label style="margin-bottom:6px;">Фон или градиент</label>
+          <div class="grad-grid" id="gradGrid"></div>
+          <div style="margin-top:8px; display:flex; gap:8px;">
+            <button class="upload-btn" style="flex:1;" id="uploadTrigger">🖼️ Загрузить своё фото</button>
+            <button class="upload-btn" id="clearImgBtn" style="display:none;">✖</button>
+            <input type="file" id="bgInput" accept="image/*" hidden>
+          </div>
+        </div>
+
+        <label>Заголовок обложки
+          <input type="text" id="titleInput" value="НОЧНОЙ ВАЙБ" maxlength="40">
+        </label>
+
+        <label>Подзаголовок / тег
+          <input type="text" id="subInput" value="ЛУЧШИЕ ТРЕКИ 2026" maxlength="50">
+        </label>
+
+        <div class="row-2">
+          <label>Размер текста
+            <input type="range" id="sizeRange" min="36" max="110" value="68">
+          </label>
+          <label>Затемнение фона
+            <input type="range" id="dimRange" min="0" max="75" value="20">
+          </label>
+        </div>
+
+        <div class="row-2">
+          <label>Выравнивание
+            <select id="alignSelect">
+              <option value="center">По центру</option>
+              <option value="left">Слева снизу</option>
+              <option value="top">Сверху по центру</option>
+            </select>
+          </label>
+          <label>Декор-рамка
+            <select id="frameSelect">
+              <option value="none">Без рамки</option>
+              <option value="thin">Тонкая рамка</option>
+              <option value="vinyl">Виниловая пластинка</option>
+              <option value="badge">Значок «PLAY ▶»</option>
+            </select>
+          </label>
+        </div>
+
+        <div>
+          <label style="margin-bottom:6px;">Стикер / Иконка</label>
+          <div class="sticker-row" id="stickerRow"></div>
+        </div>
+
+        <button class="download-btn" id="downloadBtn">⬇️ Скачать обложку (PNG)</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="seo-block">
+    <h2>О сервисе «Генератор обложек для плейлистов и видео»</h2>
+    <p>Бесплатный онлайн-конструктор позволяет быстро оформить обложку для музыкального альбома, плейлиста, стрима или видеоролика прямо в браузере без сложных графических редакторов:</p>
+    <ul>
+      <li><strong>Популярные форматы:</strong> квадратные обложки 1:1 (1000×1000 px) для музыки, широкоформатные превью 16:9 (1280×720 px) для видео и вертикальные 9:16 (720×1280 px) для коротких роликов.</li>
+      <li><strong>Стильные фоны и фото:</strong> готовая палитра ярких градиентов, загрузка собственного изображения с настраиваемым затемнением для читаемости текста.</li>
+      <li><strong>Оформление и стикеры:</strong> настройка заголовка, подзаголовка, декоративных рамок, винилового эффекта и тематических иконок со скачиванием в высоком качестве PNG.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Все обложки создаются мгновенно в вашем браузере
+  </footer>
+</div>
+
+<script>
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+
+  const GRADIENTS = [
+    ['#1e3a8a', '#7c3aed'],
+    ['#ec4899', '#f59e0b'],
+    ['#059669', '#0284c7'],
+    ['#dc2626', '#7f1d1d'],
+    ['#111827', '#374151'],
+    ['#06b6d4', '#3b82f6'],
+    ['#8b5cf6', '#ec4899'],
+    ['#f97316', '#eab308'],
+    ['#14b8a6', '#10b981'],
+    ['#312e81', '#1e1b4b'],
+    ['#be123c', '#881337'],
+    ['#0f172a', '#2563eb']
+  ];
+
+  const STICKERS = ['', '🎧', '🔥', '⚡', '🎵', '🚀', '💎', '🎮', '🌙', '⭐', '💿', '🎬'];
+
+  let cw = 1000;
+  let ch = 1000;
+  let activeGrad = GRADIENTS[0];
+  let bgImage = null;
+  let activeSticker = '🎧';
+
+  const gradGrid = document.getElementById('gradGrid');
+  GRADIENTS.forEach((g, idx) => {
+    const el = document.createElement('div');
+    el.className = 'grad-swatch' + (idx === 0 ? ' active' : '');
+    el.style.background = `linear-gradient(135deg, ${g[0]}, ${g[1]})`;
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.grad-swatch').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      activeGrad = g;
+      render();
+    });
+    gradGrid.appendChild(el);
+  });
+
+  const stickerRow = document.getElementById('stickerRow');
+  STICKERS.forEach(st => {
+    const btn = document.createElement('button');
+    btn.className = 'st-btn' + (st === activeSticker ? ' active' : '');
+    btn.textContent = st || 'Нет';
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.st-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeSticker = st;
+      render();
+    });
+    stickerRow.appendChild(btn);
+  });
+
+  document.querySelectorAll('.fmt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fmt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cw = Number(btn.dataset.w);
+      ch = Number(btn.dataset.h);
+      document.getElementById('dimText').textContent = `Размер: ${cw} × ${ch} px (${btn.dataset.name})`;
+      render();
+    });
+  });
+
+  const bgInput = document.getElementById('bgInput');
+  const clearImgBtn = document.getElementById('clearImgBtn');
+  document.getElementById('uploadTrigger').addEventListener('click', () => bgInput.click());
+  bgInput.addEventListener('change', () => {
+    const file = bgInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        bgImage = img;
+        clearImgBtn.style.display = 'inline-block';
+        render();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  clearImgBtn.addEventListener('click', () => {
+    bgImage = null;
+    bgInput.value = '';
+    clearImgBtn.style.display = 'none';
+    render();
+  });
+
+  function wrapLines(text, maxWidth) {
+    const words = text.split(' ');
+    const lines = [];
+    let current = '';
+    for (const w of words) {
+      const test = current ? current + ' ' + w : w;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = w;
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function render() {
+    canvas.width = cw;
+    canvas.height = ch;
+
+    // Фон
+    if (bgImage) {
+      const scale = Math.max(cw / bgImage.width, ch / bgImage.height);
+      const nw = bgImage.width * scale;
+      const nh = bgImage.height * scale;
+      ctx.drawImage(bgImage, (cw - nw) / 2, (ch - nh) / 2, nw, nh);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, cw, ch);
+      grad.addColorStop(0, activeGrad[0]);
+      grad.addColorStop(1, activeGrad[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Декоративные световые пятна
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.beginPath();
+      ctx.arc(cw * 0.85, ch * 0.15, Math.min(cw, ch) * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Затемнение
+    const dim = Number(document.getElementById('dimRange').value) / 100;
+    if (dim > 0) {
+      ctx.fillStyle = `rgba(0, 0, 0, ${dim})`;
+      ctx.fillRect(0, 0, cw, ch);
+    }
+
+    // Рамки и декор
+    const frame = document.getElementById('frameSelect').value;
+    if (frame === 'thin') {
+      const pad = Math.round(Math.min(cw, ch) * 0.045);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(pad, pad, cw - pad * 2, ch - pad * 2);
+    } else if (frame === 'vinyl') {
+      const r = Math.min(cw, ch) * 0.36;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cw / 2, ch / 2, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.fill();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cw / 2, ch / 2, r * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.fill();
+      ctx.restore();
+    } else if (frame === 'badge') {
+      const bw = 170;
+      const bh = 52;
+      const bx = cw - bw - 48;
+      const by = 48;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 26);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('PLAY ▶', bx + bw / 2, by + bh / 2 + 1);
+    }
+
+    // Текст и стикер
+    const title = document.getElementById('titleInput').value.trim();
+    const sub = document.getElementById('subInput').value.trim();
+    const fontSize = Number(document.getElementById('sizeRange').value);
+    const align = document.getElementById('alignSelect').value;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+
+    const maxTextW = cw * 0.84;
+    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    const lines = title ? wrapLines(title, maxTextW) : [];
+    const lineH = fontSize * 1.15;
+
+    let startX = cw / 2;
+    let startY = ch / 2;
+
+    if (align === 'center') {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const totalH = lines.length * lineH;
+      startY = ch / 2 - totalH / 2 + lineH / 2 + (activeSticker ? 30 : 0);
+      if (activeSticker) {
+        ctx.font = `${Math.round(fontSize * 1.3)}px sans-serif`;
+        ctx.fillText(activeSticker, cw / 2, startY - lineH * 1.15);
+      }
+    } else if (align === 'left') {
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      startX = 64;
+      startY = ch - 110 - (lines.length - 1) * lineH;
+      if (activeSticker) {
+        ctx.font = `${Math.round(fontSize * 1.2)}px sans-serif`;
+        ctx.fillText(activeSticker, startX, startY - lineH);
+      }
+    } else if (align === 'top') {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      startY = activeSticker ? 170 : 90;
+      if (activeSticker) {
+        ctx.font = `${Math.round(fontSize * 1.2)}px sans-serif`;
+        ctx.fillText(activeSticker, cw / 2, 70);
+      }
+    }
+
+    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, startX, startY + i * lineH);
+    });
+
+    if (sub) {
+      const subSize = Math.max(20, Math.round(fontSize * 0.36));
+      ctx.font = `600 ${subSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      const subY = align === 'left'
+        ? ch - 64
+        : startY + lines.length * lineH + (align === 'center' ? 10 : 20);
+      ctx.fillText(sub, startX, subY);
+    }
+
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+  }
+
+  ['titleInput', 'subInput', 'sizeRange', 'dimRange', 'alignSelect', 'frameSelect'].forEach(id => {
+    document.getElementById(id).addEventListener('input', render);
+  });
+
+  document.getElementById('downloadBtn').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `cover-${cw}x${ch}.png`;
+    a.click();
+  });
+
+  const themeBtn = document.getElementById('themeBtn');
+  themeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    themeBtn.textContent = document.body.classList.contains('dark') ? '☀ Светлая' : '🌙 Тёмная';
+  });
+
+  render();
+</script>
+</body>
+</html>
